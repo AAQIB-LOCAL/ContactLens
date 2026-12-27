@@ -1,67 +1,749 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ContactLens</title>
-<style>
-:root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2d;--text:#eaf2ff;--muted:#9fb0c7;--line:#223750;--accent:#61dafb;--good:#5ee18c;--bad:#ff7184;--warn:#ffd166;--shadow:0 20px 60px #0007}*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at top,#102b49 0,#07111f 45%,#050b14 100%);color:var(--text);min-height:100vh}.wrap{max-width:1180px;margin:auto;padding:42px 20px 70px}.hero{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:28px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1;margin:0 0 14px}.hero p{margin:0;color:var(--muted);max-width:760px;font-size:16px;line-height:1.65}.badge{border:1px solid #294766;background:#0d1c2f;border-radius:999px;padding:10px 14px;white-space:nowrap;color:#cfe5ff;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:linear-gradient(180deg,#0f2034e8,#0b1728f2);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}.card h2{font-size:18px;margin:0 0 7px}.sub{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}.drop{border:1px dashed #426483;border-radius:15px;padding:24px;text-align:center;background:#0a1728;cursor:pointer;transition:.2s}.drop:hover,.drop.drag{border-color:var(--accent);background:#0c1d31}.drop strong{display:block;margin-bottom:7px}.drop span{font-size:13px;color:var(--muted)}input[type=file]{display:none}textarea{width:100%;min-height:210px;resize:vertical;background:#081322;border:1px solid var(--line);border-radius:14px;color:var(--text);padding:14px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;outline:none}textarea:focus{border-color:#47769b}.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:1px solid #34526f;background:#10263e;color:var(--text);padding:10px 15px;border-radius:11px;font-weight:700;cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#04121d}button:hover{filter:brightness(1.08)}.status{margin-top:14px;padding:12px 14px;background:#091625;border:1px solid var(--line);border-radius:12px;color:#b8c8dc;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{background:#0c1929;border:1px solid var(--line);border-radius:14px;padding:15px}.stat b{display:block;font-size:25px;margin-bottom:4px}.stat span{color:var(--muted);font-size:12px}.full{grid-column:1/-1}.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}.toolbar .left{display:flex;gap:10px;align-items:center}.search{background:#081322;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px;min-width:260px;outline:none}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:800px;background:#081322}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #18283b;font-size:13px;vertical-align:top}th{background:#0d1b2d;color:#aec1d6;position:sticky;top:0}tr:last-child td{border-bottom:0}.yes{color:var(--good);font-weight:800}.no{color:var(--bad);font-weight:800}.warn{color:var(--warn);font-weight:800}.note{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.6}.empty{padding:34px;text-align:center;color:var(--muted)}@media(max-width:800px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero{display:block}.badge{display:inline-block;margin-top:16px}.search{min-width:160px;width:100%}.toolbar{align-items:stretch;flex-direction:column}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>ContactLens</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --surface: #111d2e;
+      --surface-input: #0c1726;
+      --text: #edf3f9;
+      --muted: #a3b1c2;
+      --line: #2b3b4f;
+      --accent: #67d5e5;
+      --accent-ink: #07202a;
+      --good: #75d6a4;
+      --bad: #ff929d;
+      --radius: 12px;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    button, input, textarea { font: inherit; }
+
+    .wrap {
+      width: min(1240px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    h1, h2, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 4px;
+      font-size: clamp(28px, 3vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+    }
+
+    .hero p {
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .privacy-note {
+      flex: 0 0 auto;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 16px;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    h2 {
+      margin-bottom: 14px;
+      font-size: 17px;
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .file-picker {
+      display: flex;
+      width: 100%;
+      min-height: 76px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 3px;
+      padding: 14px 16px;
+      border: 1px dashed #536a80;
+      border-radius: 9px;
+      background: var(--surface-input);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .file-picker:hover, .file-picker.drag {
+      border-color: var(--accent);
+      background: #102334;
+    }
+
+    .file-picker strong { font-size: 14px; font-weight: 650; }
+
+    .file-picker span {
+      max-width: 100%;
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .status, .form-feedback {
+      min-height: 20px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status[data-state="error"], .form-feedback[data-state="error"] { color: var(--bad); }
+    .status[data-state="success"], .form-feedback[data-state="success"] { color: var(--good); }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 124px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-input);
+      color: var(--text);
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    textarea::placeholder, input::placeholder { color: #8192a6; opacity: 1; }
+
+    .controls, .results-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .controls { margin-top: 12px; }
+
+    button.action {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #1a2a3e;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    button.action:hover:not(:disabled) { border-color: #6c8299; }
+    button.primary:hover:not(:disabled) { background: #83dfec; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .results {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .results[hidden] { display: none; }
+
+    .results-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .results-top h2 { margin-bottom: 3px; }
+
+    .result-summary {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .search {
+      width: min(260px, 34vw);
+      min-width: 180px;
+      min-height: 40px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-input);
+      color: var(--text);
+    }
+
+    .table-wrap { width: 100%; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #26364a;
+      font-size: 13px;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    th:nth-child(1) { width: 22%; }
+    th:nth-child(2) { width: 22%; }
+    th:nth-child(3) { width: 19%; }
+    th:nth-child(4) { width: 37%; }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    .match { color: var(--good); font-weight: 600; }
+    .miss, .invalid { color: var(--bad); font-weight: 600; }
+    .empty { padding: 28px 12px; color: var(--muted); text-align: center; }
+    .empty-row td { text-align: center; }
+
+    @media (max-width: 840px) {
+      .workflow { grid-template-columns: 1fr; }
+      .hero { align-items: flex-start; }
+    }
+
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 32px, 560px); padding: 24px 0 40px; }
+      .hero { flex-direction: column; gap: 8px; margin-bottom: 20px; }
+      .privacy-note { white-space: normal; }
+      .panel { padding: 16px; }
+      .results { margin-top: 22px; padding-top: 18px; }
+      .results-top { align-items: stretch; flex-direction: column; gap: 10px; }
+      .results-actions { align-items: stretch; }
+      .search { width: 100%; min-width: 0; }
+      .results-actions .action { flex: 0 0 auto; }
+
+      table, tbody { display: block; width: 100%; }
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 14px;
+        padding: 13px 0;
+        border-bottom: 1px solid #26364a;
+      }
+      tbody tr:last-child { border-bottom: 0; }
+      td {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 3px;
+        padding: 0;
+        border: 0;
+        font-size: 13px;
+      }
+      td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+      }
+      td:last-child { grid-column: 1 / -1; }
+      .empty-row { display: block; padding: 16px 0; }
+      .empty-row td { display: block; padding: 0; }
+      .empty-row td::before { content: none; }
+    }
+
+    @media (max-width: 390px) {
+      .wrap { width: calc(100% - 28px); }
+      .controls { flex-wrap: wrap; }
+      .controls .action { flex: 1 1 auto; }
+      .results-actions { flex-direction: column; }
+      .results-actions .action { width: 100%; }
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-<section class="hero">
-<div>
-<div class="eyebrow">Local-first contact intelligence</div>
-<h1>ContactLens</h1>
-<p>Load contacts from CSV or VCF, paste one or thousands of phone numbers, and instantly find matching contacts, duplicate associations, and normalized Indian numbers. Everything runs locally in your browser.</p>
-</div>
-<div class="badge">100% client-side · no upload</div>
-</section>
-<div class="grid">
-<section class="card">
-<h2>1. Load contacts</h2>
-<div class="sub">Import a contacts CSV or vCard file. CSV phone columns are detected automatically; VCF supports FN, N, TEL and folded vCard lines.</div>
-<label class="drop" id="drop">
-<strong>Choose CSV / VCF or drag it here</strong>
-<span id="fileLabel">No file loaded</span>
-<input id="contactFile" type="file" accept=".csv,.vcf,text/csv,text/vcard,text/x-vcard">
-</label>
-<div class="status" id="contactStatus">Load a CSV or VCF to build the in-browser contact index.</div>
-</section>
-<section class="card">
-<h2>2. Numbers to look up</h2>
-<div class="sub">One number per line, or paste a comma-separated list. Indian formats with +91, 91, or leading 0 are normalized to 10 digits.</div>
-<textarea id="numbers" placeholder="9876543210\n+91 91234 56789\n09988776655"></textarea>
-<div class="controls"><button class="primary" id="lookup">Run lookup</button><button id="clearNumbers">Clear</button></div>
-</section>
-<section class="card full">
-<div class="toolbar"><div class="left"><div><h2 style="margin:0">Results</h2><div class="sub" style="margin:4px 0 0">Matches, misses, invalid inputs, and duplicate contact associations.</div></div></div><input class="search" id="filter" placeholder="Filter results..."><button id="download">Download CSV</button></div>
-<div class="stats"><div class="stat"><b id="totalStat">0</b><span>Numbers checked</span></div><div class="stat"><b id="matchStat">0</b><span>Matches</span></div><div class="stat"><b id="missStat">0</b><span>Not found</span></div><div class="stat"><b id="dupStat">0</b><span>Duplicate associations</span></div></div>
-<div class="table-wrap"><table><thead><tr><th>Input number</th><th>Normalized</th><th>In Contacts</th><th>Contacts</th><th>Match count</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Load contacts and run a lookup.</td></tr></tbody></table></div>
-<div class="note">Privacy model: selected files are read with the browser File API and processed in memory. No contact data or lookup numbers are sent to a backend.</div>
-</section>
-</div>
-</div>
-<script>
-let contactIndex=new Map(),lastResults=[];
-const $=id=>document.getElementById(id);
-function normalize(raw){let s=String(raw??'').trim().replace(/^tel:/i,'').replace(/[\s().-]/g,'');if(!s)return null;if(/^\+91\d{10}$/.test(s))return s.slice(3);if(/^91\d{10}$/.test(s))return s.slice(2);if(/^0\d{10}$/.test(s))return s.slice(1);if(/^\d{10}$/.test(s))return s;return null}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function parseCSV(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else quoted=false}else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}if(cell!==''||row.length){row.push(cell);rows.push(row)}return rows}
-function readCSV(text){const rows=parseCSV(text);if(!rows.length)throw new Error('CSV is empty');const header=rows[0].map(x=>String(x).trim());const phoneCols=header.map((h,i)=>/phone/i.test(h)&&/value|number|mobile|tel/i.test(h)?i:-1).filter(i=>i>=0);if(!phoneCols.length)throw new Error('No phone columns detected. Expected fields such as Phone 1 - Value.');const firstIdx=header.findIndex(h=>/^first name$/i.test(h)),lastIdx=header.findIndex(h=>/^last name$/i.test(h)),nameIdx=header.findIndex(h=>/^(name|full name|display name)$/i.test(h));const map=new Map();for(let r=1;r<rows.length;r++){const row=rows[r];let name=nameIdx>=0?String(row[nameIdx]||'').trim():'';if(!name)name=[firstIdx>=0?row[firstIdx]:'',lastIdx>=0?row[lastIdx]:''].map(x=>String(x||'').trim()).filter(Boolean).join(' ');if(!name)name='Unnamed contact';for(const idx of phoneCols)addContact(map,normalize(row[idx]),name)}return map}
-function unfoldVCF(text){return text.replace(/\r\n[ \t]/g,'').replace(/\n[ \t]/g,'')}
-function decodeQuotedPrintable(value){try{return decodeURIComponent(value.replace(/=([0-9A-F]{2})/gi,(_,h)=>'%'+h))}catch{return value}}
-function unescapeVCF(value){return decodeQuotedPrintable(String(value).replace(/\\n/gi,'\n').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\'))}
-function parseVCF(text){const lines=unfoldVCF(text).split(/\r?\n/),map=new Map();let card=null;for(const line of lines){if(/^BEGIN:VCARD$/i.test(line)){card={name:'',first:'',last:'',phones:[]};continue}if(/^END:VCARD$/i.test(line)){if(card){const name=card.name||[card.first,card.last].filter(Boolean).join(' ')||'Unnamed contact';for(const phone of card.phones)addContact(map,normalize(phone),name)}card=null;continue}if(!card)continue;const colon=line.indexOf(':');if(colon<0)continue;const key=line.slice(0,colon).toUpperCase(),value=unescapeVCF(line.slice(colon+1));if(key.startsWith('FN'))card.name=value;else if(key.startsWith('N')){const parts=value.split(';');card.last=parts[0]||'';card.first=parts[1]||''}else if(key.startsWith('TEL'))card.phones.push(value)}return map}
-function addContact(map,number,name){if(!number)return;if(!map.has(number))map.set(number,[]);const names=map.get(number);if(!names.includes(name))names.push(name)}
-async function loadFile(file){try{$('fileLabel').textContent=file.name;const text=await file.text();const isVCF=/\.vcf$/i.test(file.name)||/text\/vcard|text\/x-vcard/i.test(file.type);contactIndex=isVCF?parseVCF(text):readCSV(text);$('contactStatus').innerHTML='<span class="yes">Loaded '+contactIndex.size.toLocaleString()+' normalized phone numbers from '+(isVCF?'VCF':'CSV')+'.</span>';runLookup()}catch(e){contactIndex=new Map();$('contactStatus').innerHTML='<span class="no">'+escapeHTML(e.message)+'</span>';lastResults=[];render()}}
-function getInputs(){return $('numbers').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean)}
-function runLookup(){const inputs=getInputs();if(!inputs.length||!contactIndex.size)return;lastResults=inputs.map(input=>{const normalized=normalize(input),names=normalized?contactIndex.get(normalized)||[]:[];return{input,normalized:normalized||'',found:names.length>0,names,count:names.length}});render()}
-function render(){const q=$('filter').value.trim().toLowerCase();const visible=lastResults.filter(r=>(r.input+' '+r.normalized+' '+r.names.join(' ')).toLowerCase().includes(q));$('totalStat').textContent=lastResults.length.toLocaleString();$('matchStat').textContent=lastResults.filter(r=>r.found).length.toLocaleString();$('missStat').textContent=lastResults.filter(r=>!r.found).length.toLocaleString();$('dupStat').textContent=lastResults.filter(r=>r.count>1).length.toLocaleString();$('rows').innerHTML=visible.length?visible.map(r=>'<tr><td>'+escapeHTML(r.input)+'</td><td>'+escapeHTML(r.normalized||'Invalid format')+'</td><td class="'+(r.found?'yes':'no')+'">'+(r.found?'YES':'NO')+'</td><td>'+escapeHTML(r.names.join(', ')||'—')+'</td><td>'+r.count+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No results match the filter.</td></tr>'}
-function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
-function download(){if(!lastResults.length)return;const out=['Input Number,Normalized Number,In Contacts,Contact Count,Names',...lastResults.map(r=>[r.input,r.normalized,r.found?'YES':'NO',r.count,r.names.join('; ')].map(csvCell).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv;charset=utf-8'}));a.download='contactlens-report.csv';a.click();URL.revokeObjectURL(a.href)}
-$('drop').addEventListener('click',e=>{if(e.target.tagName!=='INPUT')$('contactFile').click()});$('contactFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f)});['dragenter','dragover'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('drag')}));['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{$('drop').classList.remove('drag')}));$('drop').addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)loadFile(f)});$('lookup').addEventListener('click',runLookup);$('clearNumbers').addEventListener('click',()=>{$('numbers').value='';lastResults=[];render()});$('filter').addEventListener('input',render);$('download').addEventListener('click',download);
-</script>
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <h1>ContactLens</h1>
+        <p>Find contacts by phone number.</p>
+      </div>
+      <p class="privacy-note">Files stay in your browser. Nothing is uploaded.</p>
+    </header>
+
+    <div class="workflow">
+      <section class="panel" aria-labelledby="contactsHeading">
+        <h2 id="contactsHeading">Load contacts</h2>
+        <button class="file-picker" id="drop" type="button" aria-describedby="contactStatus">
+          <strong>Choose a CSV or VCF file</strong>
+          <span id="fileLabel">or drag a file here</span>
+        </button>
+        <input class="visually-hidden" id="contactFile" type="file" accept=".csv,.vcf,text/csv,text/vcard,text/x-vcard" tabindex="-1" aria-label="Contacts file">
+        <p class="status" id="contactStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="lookupHeading">
+        <h2 id="lookupHeading">Look up numbers</h2>
+        <form id="lookupForm" novalidate>
+          <label class="field-label" for="numbers">Phone numbers</label>
+          <textarea id="numbers" name="numbers" placeholder="9876543210&#10;+91 91234 56789" spellcheck="false" aria-describedby="lookupStatus"></textarea>
+          <div class="controls">
+            <button class="action primary" type="submit" id="lookup">Run lookup</button>
+            <button class="action" type="button" id="clearNumbers">Clear numbers</button>
+          </div>
+          <p class="form-feedback" id="lookupStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="results" id="resultsSection" aria-labelledby="resultsHeading" hidden>
+      <div class="results-top">
+        <div>
+          <h2 id="resultsHeading">Results</h2>
+          <p class="result-summary" id="resultSummary" aria-live="polite"></p>
+        </div>
+        <div class="results-actions">
+          <label class="visually-hidden" for="filter">Filter results</label>
+          <input class="search" id="filter" type="search" placeholder="Filter results">
+          <button class="action" type="button" id="download" disabled>Download CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Input number</th>
+              <th scope="col">Normalized</th>
+              <th scope="col">Status</th>
+              <th scope="col">Contacts</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let contactIndex = new Map();
+    let lastResults = [];
+    let hasContactsFile = false;
+
+    const $ = id => document.getElementById(id);
+
+    function setStatus(element, message, state = '') {
+      element.textContent = message;
+      if (state) element.dataset.state = state;
+      else delete element.dataset.state;
+    }
+
+    function normalize(raw) {
+      const value = String(raw ?? '').trim().replace(/^tel:/i, '').replace(/[\s().-]/g, '');
+      if (!value) return null;
+      if (/^\+91\d{10}$/.test(value)) return value.slice(3);
+      if (/^91\d{10}$/.test(value)) return value.slice(2);
+      if (/^0\d{10}$/.test(value)) return value.slice(1);
+      if (/^\d{10}$/.test(value)) return value;
+      return null;
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[character]));
+    }
+
+    function addContact(map, number, name) {
+      if (!number) return;
+      if (!map.has(number)) map.set(number, []);
+      const names = map.get(number);
+      if (!names.includes(name)) names.push(name);
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let quoted = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const character = text[i];
+        if (quoted) {
+          if (character === '"') {
+            if (text[i + 1] === '"') {
+              cell += '"';
+              i++;
+            } else {
+              quoted = false;
+            }
+          } else {
+            cell += character;
+          }
+        } else if (character === '"') {
+          quoted = true;
+        } else if (character === ',') {
+          row.push(cell);
+          cell = '';
+        } else if (character === '\n') {
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = '';
+        } else if (character !== '\r') {
+          cell += character;
+        }
+      }
+
+      if (cell !== '' || row.length) {
+        row.push(cell);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function readCSV(text) {
+      const rows = parseCSV(text);
+      if (!rows.length) throw new Error('CSV is empty.');
+
+      const headers = rows[0].map(value => String(value).trim());
+      const phoneColumns = headers
+        .map((header, index) => /phone/i.test(header) && /value|number|mobile|tel/i.test(header) ? index : -1)
+        .filter(index => index >= 0);
+
+      if (!phoneColumns.length) {
+        throw new Error('No phone columns found. Use a field such as “Phone 1 - Value”.');
+      }
+
+      const firstNameIndex = headers.findIndex(header => /^first name$/i.test(header));
+      const lastNameIndex = headers.findIndex(header => /^last name$/i.test(header));
+      const nameIndex = headers.findIndex(header => /^(name|full name|display name)$/i.test(header));
+      const contacts = new Map();
+
+      for (let index = 1; index < rows.length; index++) {
+        const row = rows[index];
+        let name = nameIndex >= 0 ? String(row[nameIndex] || '').trim() : '';
+        if (!name) {
+          name = [
+            firstNameIndex >= 0 ? row[firstNameIndex] : '',
+            lastNameIndex >= 0 ? row[lastNameIndex] : ''
+          ].map(value => String(value || '').trim()).filter(Boolean).join(' ');
+        }
+        if (!name) name = 'Unnamed contact';
+        for (const column of phoneColumns) addContact(contacts, normalize(row[column]), name);
+      }
+      return contacts;
+    }
+
+    function unfoldVCF(text) {
+      return text.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '');
+    }
+
+    function decodeQuotedPrintable(value) {
+      try {
+        return decodeURIComponent(value.replace(/=([0-9A-F]{2})/gi, (_, hex) => '%' + hex));
+      } catch {
+        return value;
+      }
+    }
+
+    function unescapeVCF(value) {
+      return decodeQuotedPrintable(String(value)
+        .replace(/\\n/gi, '\n')
+        .replace(/\\,/g, ',')
+        .replace(/\\;/g, ';')
+        .replace(/\\\\/g, '\\'));
+    }
+
+    function parseVCF(text) {
+      const lines = unfoldVCF(text).split(/\r?\n/);
+      const contacts = new Map();
+      let card = null;
+
+      for (const line of lines) {
+        if (/^BEGIN:VCARD$/i.test(line)) {
+          card = { name: '', first: '', last: '', phones: [] };
+          continue;
+        }
+        if (/^END:VCARD$/i.test(line)) {
+          if (card) {
+            const name = card.name || [card.first, card.last].filter(Boolean).join(' ') || 'Unnamed contact';
+            for (const phone of card.phones) addContact(contacts, normalize(phone), name);
+          }
+          card = null;
+          continue;
+        }
+        if (!card) continue;
+
+        const separator = line.indexOf(':');
+        if (separator < 0) continue;
+        const key = line.slice(0, separator).toUpperCase();
+        const value = unescapeVCF(line.slice(separator + 1));
+        if (key.startsWith('FN')) card.name = value;
+        else if (key.startsWith('N')) {
+          const parts = value.split(';');
+          card.last = parts[0] || '';
+          card.first = parts[1] || '';
+        } else if (key.startsWith('TEL')) {
+          card.phones.push(value);
+        }
+      }
+      return contacts;
+    }
+
+    async function loadFile(file) {
+      if (!file) return;
+
+      $('fileLabel').textContent = file.name;
+      $('drop').disabled = true;
+      $('drop').setAttribute('aria-busy', 'true');
+      setStatus($('contactStatus'), `Reading ${file.name}…`);
+      lastResults = [];
+      render();
+
+      try {
+        const isVCF = /\.vcf$/i.test(file.name) || /text\/vcard|text\/x-vcard/i.test(file.type);
+        const isCSV = /\.csv$/i.test(file.name) || /text\/csv/i.test(file.type);
+        if (!isVCF && !isCSV) throw new Error('Choose a CSV or VCF file.');
+
+        const contents = await file.text();
+        contactIndex = isVCF ? parseVCF(contents) : readCSV(contents);
+        hasContactsFile = true;
+        setStatus(
+          $('contactStatus'),
+          `Loaded ${contactIndex.size.toLocaleString()} phone numbers from ${isVCF ? 'VCF' : 'CSV'}.`,
+          'success'
+        );
+
+        if (getInputs().length) runLookup();
+        else setStatus($('lookupStatus'), 'Enter phone numbers to start a lookup.');
+      } catch (error) {
+        contactIndex = new Map();
+        hasContactsFile = false;
+        lastResults = [];
+        setStatus($('contactStatus'), error.message || 'The file could not be read.', 'error');
+        render();
+      } finally {
+        $('drop').disabled = false;
+        $('drop').removeAttribute('aria-busy');
+        $('contactFile').value = '';
+      }
+    }
+
+    function getInputs() {
+      return $('numbers').value.split(/[\n,;]+/).map(value => value.trim()).filter(Boolean);
+    }
+
+    function runLookup() {
+      const inputs = getInputs();
+      if (!hasContactsFile) {
+        setStatus($('lookupStatus'), 'Load a contacts file before running a lookup.', 'error');
+        return;
+      }
+      if (!inputs.length) {
+        lastResults = [];
+        render();
+        setStatus($('lookupStatus'), 'Enter one or more phone numbers.', 'error');
+        return;
+      }
+
+      lastResults = inputs.map(input => {
+        const normalized = normalize(input);
+        const names = normalized ? contactIndex.get(normalized) || [] : [];
+        return { input, normalized: normalized || '', found: names.length > 0, names, count: names.length };
+      });
+      setStatus($('lookupStatus'), '');
+      render();
+    }
+
+    function render() {
+      const section = $('resultsSection');
+      section.hidden = lastResults.length === 0;
+      $('download').disabled = lastResults.length === 0;
+      if (!lastResults.length) return;
+
+      const matches = lastResults.filter(result => result.found).length;
+      const misses = lastResults.filter(result => result.normalized && !result.found).length;
+      const invalid = lastResults.filter(result => !result.normalized).length;
+      const duplicates = lastResults.filter(result => result.count > 1).length;
+      const checkedLabel = lastResults.length === 1 ? '1 number checked' : `${lastResults.length.toLocaleString()} numbers checked`;
+      const summary = [checkedLabel, `${matches.toLocaleString()} matched`];
+      if (misses) summary.push(`${misses.toLocaleString()} not found`);
+      if (invalid) summary.push(`${invalid.toLocaleString()} invalid`);
+      if (duplicates) summary.push(`${duplicates.toLocaleString()} linked to multiple contacts`);
+      $('resultSummary').textContent = summary.join('. ') + '.';
+
+      const query = $('filter').value.trim().toLowerCase();
+      const visible = lastResults.filter(result =>
+        `${result.input} ${result.normalized} ${result.names.join(' ')}`.toLowerCase().includes(query)
+      );
+
+      if (!visible.length) {
+        $('rows').innerHTML = '<tr class="empty-row"><td class="empty" colspan="4">No results match this filter.</td></tr>';
+        return;
+      }
+
+      $('rows').innerHTML = visible.map(result => {
+        let status = 'Not found';
+        let statusClass = 'miss';
+        if (!result.normalized) {
+          status = 'Invalid number';
+          statusClass = 'invalid';
+        } else if (result.count > 1) {
+          status = `${result.count} contacts`;
+          statusClass = 'match';
+        } else if (result.found) {
+          status = 'Match';
+          statusClass = 'match';
+        }
+        return `<tr>
+          <td data-label="Input number">${escapeHTML(result.input)}</td>
+          <td data-label="Normalized">${escapeHTML(result.normalized || '—')}</td>
+          <td data-label="Status" class="${statusClass}">${status}</td>
+          <td data-label="Contacts">${escapeHTML(result.names.join(', ') || '—')}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function csvCell(value) {
+      return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+    }
+
+    function download() {
+      if (!lastResults.length) return;
+      const rows = [
+        'Input Number,Normalized Number,In Contacts,Contact Count,Names',
+        ...lastResults.map(result => [
+          result.input,
+          result.normalized,
+          result.found ? 'YES' : 'NO',
+          result.count,
+          result.names.join('; ')
+        ].map(csvCell).join(','))
+      ];
+      const url = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'contactlens-report.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+
+    $('drop').addEventListener('click', () => $('contactFile').click());
+    $('contactFile').addEventListener('change', event => loadFile(event.target.files[0]));
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      $('drop').addEventListener(eventName, event => {
+        event.preventDefault();
+        if (!$('drop').disabled) $('drop').classList.add('drag');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      $('drop').addEventListener(eventName, () => $('drop').classList.remove('drag'));
+    });
+
+    $('drop').addEventListener('drop', event => {
+      event.preventDefault();
+      loadFile(event.dataTransfer.files[0]);
+    });
+
+    $('lookupForm').addEventListener('submit', event => {
+      event.preventDefault();
+      runLookup();
+    });
+
+    $('clearNumbers').addEventListener('click', () => {
+      $('numbers').value = '';
+      $('filter').value = '';
+      lastResults = [];
+      render();
+      setStatus($('lookupStatus'), 'Numbers cleared.');
+    });
+
+    $('filter').addEventListener('input', render);
+    $('download').addEventListener('click', download);
+  </script>
 </body>
 </html>
